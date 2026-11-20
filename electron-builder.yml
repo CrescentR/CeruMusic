@@ -1,5 +1,10 @@
 appId: com.cerumusic.app
 productName: 澜音
+# 自定义协议声明（顶层配置同时生效于 Windows、macOS Info.plist 和 Linux .desktop MimeType）
+protocols:
+  - name: Ceru Music Protocol
+    schemes:
+      - cerumusic
 directories:
   buildResources: build
 asar: true
@@ -76,10 +81,6 @@ win:
       name: 澜音播放器（歌单/播放列表）文件
       description: 澜音播放器加密压缩后的（播放列表/歌单）文件
       icon: resources/cmpl.ico
-  protocols:
-    - name: Ceru Music Protocol
-      schemes:
-        - cerumusic
 nsis:
   include: build/installer.nsh
   license: EULA.txt
@@ -119,10 +120,15 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   notarize: true
+  fileAssociations:
+    - ext: cmpl
+      name: 澜音播放器（歌单/播放列表）文件
+      role: Editor
 dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
   title: ${productName}
 linux:
+  executableName: ceru-music
   icon: 'resources/icons'
   target:
     - target: AppImage
@@ -134,14 +140,22 @@ linux:
     - target: deb
       arch:
         - x64
-  maintainer: electronjs.org
-  category: Utility
+  maintainer: Ceru Music Team <sqj@shiqianjiang.cn>
+  vendor: 澜音团队
+  synopsis: 一款简洁优雅的音乐播放器
+  category: AudioVideo;Audio;Music;Player;
+  fileAssociations:
+    - ext: cmpl
+      name: 澜音播放器（歌单/播放列表）文件
+      description: 澜音播放器加密压缩后的（播放列表/歌单）文件
+      mimeType: application/x-cerumusic-playlist
 appImage:
   artifactName: ${name}-${version}-linux-${arch}.${ext}
 snap:
   artifactName: ${name}-${version}-linux-${arch}.${ext}
 deb:
   artifactName: ${name}-${version}-linux-${arch}.${ext}
+  packageCategory: sound
 npmRebuild: false
 publish:
   provider: generic

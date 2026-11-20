@@ -94,6 +94,8 @@ const api = {
     commitExternal: (sequence: number, format?: string) =>
       ipcRenderer.invoke('plugin:external:commit', sequence, format),
     discardExternal: (sequence: number) => ipcRenderer.invoke('plugin:external:discard', sequence),
+    queueExternalFile: (filePath: string) =>
+      ipcRenderer.invoke('plugin:external:queue-file', filePath),
     openPlaylistImportMenu: (pluginId: string, menuId: string) =>
       ipcRenderer.invoke('plugin:playlist-import-menu', pluginId, menuId),
     guestImport: (pluginId: string, adapterId: string, url?: string) =>

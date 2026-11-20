@@ -258,6 +258,7 @@ interface CustomAPI {
     }>
     commitExternal: (sequence: number, format?: string) => Promise<any>
     discardExternal: (sequence: number) => Promise<void>
+    queueExternalFile: (filePath: string) => Promise<{ sequence: number }>
     openPlaylistImportMenu: (pluginId: string, menuId: string) => Promise<unknown>
     restoreEnabled: () => Promise<void>
     setActive: (

@@ -47,7 +47,13 @@ function installElectron() {
 
 // Yarn 1 auto-runs node-gyp for packages containing binding.gyp. Skip all
 // dependency lifecycle scripts, then run only the native setup owned by Ceru.
-run(yarnCommand, ['install', '--frozen-lockfile', '--ignore-scripts'], 'yarn install')
+// Pass --ignore-engines so Node >= 22.14 (e.g. Node 24) isn't blocked by
+// strict transitive engine ranges like @silverhand/essentials.
+run(
+  yarnCommand,
+  ['install', '--frozen-lockfile', '--ignore-scripts', '--ignore-engines'],
+  'yarn install'
+)
 installElectron()
 run(process.execPath, ['scripts/prepare-native-modules.mjs'], 'native module setup')
 

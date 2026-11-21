@@ -27,13 +27,22 @@ function cancelWindowRequests(sender: number, message: string) {
 export function bindPluginUIWindow(window: BrowserWindow): void {
   mainWindow = window
   ready = false
-  window.webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
-    // Hash-router navigation and subframe loads keep the mounted Vue bridge alive.
-    if (mainWindow !== window || isInPlace || !isMainFrame) return
+  // 监听 did-navigate 而非 did-start-navigation：
+  // 1) did-start-navigation 在 will-navigate 之前触发，Logto 登录等被 will-navigate
+  //    preventDefault() 拦截并外链打开的跳转不会刷新页面，若在 did-start-navigation 置
+  //    ready = false，PluginHostBridge 不会重新挂载，ready 会永久卡死在 false。
+  // 2) did-navigate 仅在主框架真正提交跨文档导航/重载时触发（hash 路由触发
+  //    did-navigate-in-page，iframe 触发 did-frame-navigate），且早于新页面脚本执行。
+  window.webContents.on('did-navigate', () => {
+    if (mainWindow !== window) return
     ready = false
     cancelWindowRequests(window.webContents.id, '主界面正在重新加载，请重试')
   })
   const sender = window.webContents.id
+  window.webContents.on('render-process-gone', () => {
+    cancelWindowRequests(sender, '主界面已断开，请重试')
+    if (mainWindow === window) ready = false
+  })
   window.once('closed', () => {
     cancelWindowRequests(sender, '主界面已关闭')
     if (mainWindow === window) {

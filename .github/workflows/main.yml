@@ -155,13 +155,6 @@ jobs:
         run: |
           npx del-cli "dist/*" "!dist/(*.AppImage|*.deb|*.snap|*.blockmap|latest*.yml)"
 
-      - name: Upload Artifacts
-        # 将构建产物上传到 GitHub Actions 任务面板，方便在 Release 发布前检查包体
-        uses: actions/upload-artifact@v6
-        with:
-          name: ${{ matrix.os }}-build-artifacts
-          path: dist
-
       - name: Extract changelog section
         # 从 CHANGELOG.md 中抽取当前 tag 对应的版本块作为 Release body
         # 取从第一个 "## [vX.Y.Z]" 到下一个 "## [" 之间的内容 (不含下一个标题)
